@@ -1,4 +1,4 @@
-# aibosoundcommander
+# Aibo Soundcommander
 
 Sound Commander for the Aibo ERS-111.
 
