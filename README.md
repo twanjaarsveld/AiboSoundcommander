@@ -1,17 +1,17 @@
-# Aibo Soundcommander
+# Aibo Remote Sound Commander (ERA-201B1) for ERS-110 and ERS-111
 
-Sound Commander for the Aibo ERS-111.
+<img width="904" height="2316" alt="SoundcommanderUI" src="https://github.com/user-attachments/assets/9f6e3e68-5468-415a-a704-d4eaeb2f0688" />
 
-## Getting Started
+A digital remote control for the vintage Sony Aibo robotic dog. This application converts button presses into specific sound signals that the robot understands as commands.
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+* **Control Movements**: Command the robot to sit, stand, lay down, walk, or turn.
+* **Trigger Actions**: Direct the robot to kick a ball, pick up items, or release them.
+* **Express Emotions**: Send commands for the robot to show joy, sadness, winning, or losing.
+* **System Management**: Adjust the robot's volume or toggle between sleep and game modes.
+* **Input Confirmation**: Uses phone vibrations and light animations to confirm each sent command.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## How it Works
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The app serves as a modern replacement for the original plastic remote control, allowing you to interact with your Aibo using your smartphone's speakers to transmit acoustic commands.
