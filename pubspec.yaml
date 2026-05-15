@@ -16,9 +16,17 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1 # Voeg deze lijn toe
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/aibologo.png" # Zorg dat dit bestand in die map staat
+  adaptive_icon_background: "#101010" # De donkere kleur van je app
+  adaptive_icon_foreground: "assets/images/aibologo.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/sounds/
-    - assets/images/  #
+    - assets/images/

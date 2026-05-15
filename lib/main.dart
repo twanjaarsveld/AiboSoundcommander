@@ -5,7 +5,6 @@ import 'package:audioplayers/audioplayers.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  AudioPlayer.global.setAudioContext(const AudioContext());
   runApp(const AiboApp());
 }
 
@@ -29,28 +28,29 @@ class _SoundCommanderState extends State<SoundCommander> {
   final AudioPlayer player = AudioPlayer();
   int activeLedIndex = -1;
 
-  final Map<String, Source> _sources = {
-    "SIT": AssetSource('sounds/sitdown.mp3'),
-    "FORWARD": AssetSource('sounds/moveforward.mp3'),
-    "STAND": AssetSource('sounds/standup.mp3'),
-    "LEFT": AssetSource('sounds/turnleft.mp3'),
-    "STOP": AssetSource('sounds/stop.mp3'),
-    "RIGHT": AssetSource('sounds/turnright.mp3'),
-    "L-KICK": AssetSource('sounds/leftkick.mp3'),
-    "BACKWARD": AssetSource('sounds/moveback.mp3'),
-    "R-KICK": AssetSource('sounds/rightkick.mp3'),
-    "PICKUP": AssetSource('sounds/pickup.mp3'),
-    "LAYDOWN": AssetSource('sounds/laydown.mp3'),
-    "RELEASE": AssetSource('sounds/release.mp3'),
-    "JOY": AssetSource('sounds/joy.mp3'),
-    "TRACK": AssetSource('sounds/track.mp3'),
-    "SAD": AssetSource('sounds/sad.mp3'),
-    "VOL+": AssetSource('sounds/raisvolume.mp3'),
-    "GAME": AssetSource('sounds/game.mp3'),
-    "VOL-": AssetSource('sounds/lowervolume.mp3'),
-    "SLEEP": AssetSource('sounds/sleepmode.mp3'),
-    "LOSE": AssetSource('sounds/lose.mp3'),
-    "WIN": AssetSource('sounds/win.mp3'),
+  // Exact de lijst van je screenshot, gesorteerd voor een logische grid
+  final Map<String, String> _soundFiles = {
+    "SIT": "sitdown.mp3",
+    "FORWARD": "moveforward.mp3",
+    "STAND": "standup.mp3",
+    "LEFT": "turnleft.mp3",
+    "STOP": "stop.mp3",
+    "RIGHT": "turnright.mp3",
+    "L-KICK": "leftkick.mp3",
+    "BACKWARD": "moveback.mp3",
+    "R-KICK": "rightkick.mp3",
+    "PICKUP": "pickup.mp3",
+    "LAYDOWN": "laydown.mp3",
+    "RELEASE": "release.mp3",
+    "JOY": "joy.mp3",
+    "SAD": "sad.mp3",
+    "VOL+": "raisvolume.mp3", // Positie 15 (Rechterkolom)
+    "SHOW 1": "show1.mp3",
+    "PERF 1": "performance1.mp3",
+    "VOL-": "lowervolume.mp3", // Positie 18 (Onder VOL+)
+    "GAME": "game.mp3",
+    "SLEEP": "sleepmode.mp3",
+    "TRACK": "balltrackingtoggle.mp3",
   };
 
   @override
@@ -59,12 +59,19 @@ class _SoundCommanderState extends State<SoundCommander> {
     player.setReleaseMode(ReleaseMode.stop);
   }
 
-  void playCommand(String label) {
+  void playCommand(String label) async {
+    String? fileName = _soundFiles[label];
+    if (fileName == null) return;
+
     HapticFeedback.lightImpact();
-    if (_sources.containsKey(label)) {
-      player.play(_sources[label]!, mode: PlayerMode.lowLatency);
-      _animateLeds();
-    }
+
+    await player.stop();
+    await player.setSource(AssetSource('sounds/$fileName'));
+    // Direct skippen naar de audio na de 1s stilte
+    await player.seek(const Duration(seconds: 1));
+    player.resume();
+
+    _animateLeds();
   }
 
   void _animateLeds() async {
@@ -86,21 +93,20 @@ class _SoundCommanderState extends State<SoundCommander> {
             const SizedBox(height: 15),
             _buildLedPanel(),
             const SizedBox(height: 10),
-            // De Grid vult nu alle beschikbare ruimte tussen LED en Footer
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(), // Geen scroll, alles moet passen
+                  physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 8,
-                    childAspectRatio: 1.3, // Lager getal maakt knoppen hoger/vullender
+                    childAspectRatio: 1.3,
                   ),
-                  itemCount: _sources.length,
+                  itemCount: _soundFiles.length,
                   itemBuilder: (context, index) {
-                    String label = _sources.keys.elementAt(index);
+                    String label = _soundFiles.keys.elementAt(index);
                     return _buildCommandButton(label);
                   },
                 ),
@@ -163,22 +169,23 @@ class _SoundCommanderState extends State<SoundCommander> {
 
   Widget _sendButton() => Container(
     width: 40, height: 40,
-    decoration: BoxDecoration(color: Colors.red[900], shape: BoxShape.circle, border: Border.all(color: Colors.black)),
+    decoration: BoxDecoration(
+      color: Colors.red[900],
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.black),
+      boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(0, 1))],
+    ),
     child: const Center(child: Text("SEND", style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold))),
   );
 
   Widget _buildFixedFooter() => Container(
     padding: const EdgeInsets.only(bottom: 20, top: 10),
-    width: double.infinity,
-    color: Colors.transparent,
     child: Column(
-      mainAxisSize: MainAxisSize.min,
       children: [
         Image.asset(
-          'assets/images/aibologo.png',
-          height: 35,
-          fit: BoxFit.contain,
-          errorBuilder: (c,e,s) => const Text("A I B O", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 6, color: Colors.white10)),
+            'assets/images/aibologo.png',
+            height: 35,
+            errorBuilder: (c,e,s) => const Text("A I B O", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 6, color: Colors.white10))
         ),
         const SizedBox(height: 4),
         const Text("ERA-201B1", style: TextStyle(fontSize: 9, color: Colors.white10, letterSpacing: 2.5)),
